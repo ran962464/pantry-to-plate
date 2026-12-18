@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203e32">
+  <meta name="description" content="用手头的食材挑菜、配一桌饭，查看预计用时、食材用量和做法。">
+  <title>手头有菜 · Pantry to Plate</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="dishes.js"></script>
+  <script defer src="more-dishes.js"></script>
+  <script defer src="ingredients.js"></script>
+  <script defer src="meals.js"></script>
+  <script defer src="province-data.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">食</span>手头有菜</a>
+      <a class="jump-link" href="#season-guide">四季时令 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">手头有<span>菜</span></h1>
+        <p class="hero-name" lang="en">Pantry to Plate</p>
+        <p>看看家里有什么，搭一顿想吃的饭。</p>
+      </div>
+      <div class="hero-photo">
+        <img src="assets/scallion-noodles.webp" alt="一碗撒着葱花的葱油拌面">
+      </div>
+    </section>
+
+    <section class="panel kitchen-settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">我的做饭设置</h2>
+      <div class="kitchen-fields">
+        <div>
+          <label class="field-label" for="region">所在地</label>
+          <div class="ingredient-entry">
+            <select id="region" aria-describedby="location-status"></select>
+            <button type="button" class="quiet" id="locate">用当前位置</button>
+          </div>
+          <p class="field-help" id="location-status" role="status"></p>
+        </div>
+        <div>
+          <label class="field-label" for="avoid">忌口</label>
+          <input type="text" id="avoid" placeholder="例如 洋葱、辣椒、虾" maxlength="160" autocomplete="off" aria-describedby="avoid-help">
+          <p class="field-help" id="avoid-status" role="status" hidden></p>
+          <p class="field-help" id="avoid-help">按菜谱所列食材和别名筛选。如有过敏，也要核对配料标签并留意交叉接触。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <form class="preferences panel" id="preferences" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">手头有什么</h2>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="cook-type">这次做什么</label>
+            <select id="cook-type" name="type">
+              <option value="auto">按人数推荐</option>
+              <option value="dish">做一道菜</option>
+              <option value="table">配一桌菜</option>
+              <option value="meal">配一份简餐</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="cook-people">用餐人数</label>
+            <input type="number" id="cook-people" name="people" min="1" step="1" placeholder="默认 1 人" inputmode="numeric">
+          </div>
+        </div>
+        <fieldset class="pantry">
+          <legend>挑食材 <small id="pantry-count" role="status"></small></legend>
+          <label class="sr-only" for="pantry-search">输入或搜索食材</label>
+          <div class="ingredient-entry">
+            <input type="search" id="pantry-search" placeholder="例如 牛肉 100 克、鸡蛋 2 个" autocomplete="off" maxlength="160">
+            <button type="button" class="quiet" id="add-ingredients">添加</button>
+          </div>
+          <p class="field-help">可输入多种食材，也可在下方勾选。</p>
+          <p id="ingredient-feedback" class="field-help" role="status" hidden></p>
+          <ul id="selected-ingredients" class="selected-ingredients" aria-label="已选食材" hidden></ul>
+          <details class="inventory" id="inventory" hidden>
+            <summary>记录已有用量</summary>
+            <div id="inventory-rows" class="inventory-rows"></div>
+            <p class="field-help">清单保存在当前浏览器。只勾选食材时，页面会提示核对用量。</p>
+          </details>
+          <div id="ingredient-filters" class="ingredient-groups"></div>
+          <p id="pantry-empty" class="field-help" hidden>没有同名选项。也可以点添加，识别句子里的食材。</p>
+        </fieldset>
+        <button class="primary" type="submit" id="choose-recipe">帮我挑一个 <span aria-hidden="true">↗</span></button>
+        <button class="quiet reset" type="button" id="reset-filters">重置选择</button>
+      </form>
+
+      <section class="results" aria-labelledby="results-title">
+        <section class="panel table-plan" id="table-plan" aria-labelledby="table-title" hidden>
+          <div class="section-heading">
+            <div><h2 id="table-title">这桌菜单</h2><p class="subtle" id="table-status" role="status"></p></div>
+            <button class="quiet" id="redo-table" type="button">重配一桌</button>
+          </div>
+          <ul id="table-dishes" class="table-dishes"></ul>
+          <p class="field-help" id="table-help"></p>
+          <p class="field-help" id="table-notice" role="status" hidden></p>
+          <details id="table-shopping" class="shopping-list">
+            <summary id="shopping-title">整桌备料与补买</summary>
+            <ul id="shopping-rows" class="shopping-rows"></ul>
+            <p class="field-help" id="shopping-help">清单按整桌菜谱汇总。常用调味料请对照家中配料。</p>
+          </details>
+          <div id="table-cooking" class="cooking-action"></div>
+        </section>
+        <div class="section-heading">
+          <div><h2 id="results-title">今天下厨</h2><p class="subtle" role="status" id="result-count"></p></div>
+          <button class="quiet" type="button" id="next-recipes">换一批 <span aria-hidden="true">↻</span></button>
+        </div>
+        <div class="match-nav" id="match-nav" role="group" aria-label="食材匹配情况" hidden>
+          <button type="button" id="all-results" aria-pressed="true" aria-controls="recipe-options"></button>
+          <button type="button" id="ready-results" aria-pressed="false" aria-controls="recipe-options"></button>
+          <button type="button" id="shopping-results" aria-pressed="false" aria-controls="recipe-options"></button>
+        </div>
+        <div class="meal-grid" id="recipe-options" aria-label="下厨候选"></div>
+        <p class="panel empty" id="empty-result" hidden></p>
+        <article class="panel detail" id="recipe-detail" aria-labelledby="recipe-title" hidden>
+          <div class="detail-header">
+            <div>
+              <p class="detail-tag" id="detail-tag"></p>
+              <h3 id="recipe-title" tabindex="-1"></h3>
+            </div>
+            <div class="detail-time" id="detail-time"></div>
+          </div>
+          <button class="quiet table-add" id="add-to-table" type="button" hidden>加入这桌菜单</button>
+          <p class="field-help" id="timing-note"></p>
+          <div class="pantry-summary" id="pantry-summary" hidden>
+            <p id="matched-ingredients"></p>
+            <p id="needed-ingredients"></p>
+            <p id="check-ingredients" hidden></p>
+          </div>
+          <p class="field-help" id="shrimp-note" hidden></p>
+          <div id="recipe-list"></div>
+          <p class="field-help" id="batch-note" hidden>多人份的用量按比例换算。锅放不下时分批做，调味先少量加入。</p>
+          <p class="source-link" id="safety-note" hidden><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">肉类和鱼虾熟度参考</a></p>
+          <div id="dish-cooking" class="cooking-action"></div>
+        </article>
+      </section>
+    </div>
+    <section class="panel season-guide" id="season-guide" aria-labelledby="season-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="season-title">四季时令</h2>
+          <p class="subtle" id="season-location"></p>
+        </div>
+      </div>
+      <div class="season-nav" id="season-nav" role="group" aria-label="选择季节"></div>
+      <div class="season-content" id="season-content" aria-live="polite" aria-atomic="true">
+        <div class="season-produce">
+          <div><h3>应季蔬菜</h3><ul class="produce-list" id="season-vegetables"></ul></div>
+          <div><h3>应季水果</h3><ul class="produce-list" id="season-fruit"></ul></div>
+        </div>
+        <div class="season-pairing">
+          <h3 id="pairing-title">这一季怎么搭</h3>
+          <p id="season-pairing"></p>
+        </div>
+      </div>
+      <details class="season-sources" id="season-references">
+        <summary>应季和膳食参考</summary>
+        <p class="field-help">上市时间随产地、品种和天气变化。搭配适用于日常做饭。</p>
+        <ul id="season-links"></ul>
+      </details>
+    </section>
+    <noscript><p class="panel empty">请启用 JavaScript 来筛选食材和查看菜谱。</p></noscript>
+  </main>
+</body>
+</html>
